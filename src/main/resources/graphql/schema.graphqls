@@ -1,0 +1,57 @@
+type Paciente {
+    id: ID!
+    nombre: String!
+    apellido: String!
+    cedula: String!
+    edad: Int!
+    genero: String!
+}
+
+type Doctor {
+    id: ID!
+    nombre: String!
+    cedulaProfesional: String!
+    especialidad: String!
+}
+
+type HistoriaClinica {
+    id: ID!
+    paciente: Paciente!
+    doctor: Doctor!
+    motivoConsulta: String!
+    diagnostico: String!
+    tratamiento: String!
+    fecha: String!
+}
+
+input PacienteInput {
+    nombre: String!
+    apellido: String!
+    cedula: String!
+    edad: Int!
+    genero: String!
+}
+
+input DoctorInput {
+    nombre: String!
+    cedulaProfesional: String!
+    especialidad: String!
+}
+
+input HistoriaClinicaInput {
+    paciente: PacienteInput!
+    doctor: DoctorInput!
+    motivoConsulta: String!
+    diagnostico: String!
+    tratamiento: String!
+    fecha: String!
+}
+
+type Query {
+    historiaClinicaPorCedula(cedula: String!): HistoriaClinica
+    todasLasHistorias: [HistoriaClinica!]!
+}
+
+type Mutation {
+    registrarHistoriaClinica(input: HistoriaClinicaInput!): HistoriaClinica!
+}

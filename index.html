@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Historias Clínicas — Grupo 61</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --border: #d1dbe8;
+      --primary: #1a56db;
+      --primary-dark: #1344b4;
+      --primary-light: #e8f0fe;
+      --success: #0e7c4a;
+      --success-bg: #e6f7ef;
+      --error: #c0392b;
+      --error-bg: #fdecea;
+      --text: #1a202c;
+      --text-muted: #64748b;
+      --accent: #0ea5e9;
+      --radius: 10px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(26,86,219,0.18);
+    }
+    header svg { opacity: 0.9; }
+    header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+    header span { font-size: 13px; opacity: 0.75; margin-left: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+    }
+    .tab {
+      padding: 14px 22px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      outline: none;
+    }
+    .tab:hover { color: var(--primary); }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    main { max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--text); }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 20px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--primary-light);
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+      background: #fff;
+      font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,86,219,0.1);
+    }
+    .field textarea { resize: vertical; min-height: 72px; }
+
+    .btn {
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      outline: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .btn-secondary:hover { background: #d0e0fc; }
+
+    .btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-top: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #a7f0c8; }
+    .alert-error   { background: var(--error-bg);   color: var(--error);   border: 1px solid #f5c6c2; }
+
+    /* Consulta */
+    .search-row { display: flex; gap: 10px; align-items: flex-end; }
+    .search-row .field { flex: 1; }
+
+    .result-card {
+      background: var(--primary-light);
+      border: 1px solid #b3cffc;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-top: 20px;
+    }
+    .result-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: var(--primary-dark); }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .info-item { display: flex; flex-direction: column; gap: 2px; }
+    .info-item .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+    .info-item .val { font-size: 14px; color: var(--text); }
+
+    .divider { height: 1px; background: #b3cffc; margin: 14px 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state svg { margin-bottom: 12px; opacity: 0.35; }
+    .empty-state p { font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .span-2, .span-3 { grid-column: span 1; }
+      main { padding: 20px 14px; }
+      header { padding: 14px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+const GQL = "http://localhost:8080/graphql";
+
+async function gqlRequest(query, variables = {}) {
+  const res = await fetch(GQL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  });
+  const json = await res.json();
+  if (json.errors) throw new Error(json.errors[0].message);
+  return json.data;
+}
+
+const REGISTRAR = `
+  mutation Registrar($input: HistoriaClinicaInput!) {
+    registrarHistoriaClinica(input: $input) {
+      id
+      paciente { nombre apellido cedula edad genero }
+      doctor { nombre cedulaProfesional especialidad }
+      motivoConsulta diagnostico tratamiento fecha
+    }
+  }
+`;
+
+const CONSULTAR = `
+  query Consultar($cedula: String!) {
+    historiaClinicaPorCedula(cedula: $cedula) {
+      id
+      paciente { nombre apellido cedula edad genero }
+      doctor { nombre cedulaProfesional especialidad }
+      motivoConsulta diagnostico tratamiento fecha
+    }
+  }
+`;
+
+function InfoItem({ label, value }) {
+  return (
+    <div className="info-item">
+      <span className="lbl">{label}</span>
+      <span className="val">{value || "—"}</span>
+    </div>
+  );
+}
+
+function ResultCard({ data }) {
+  const { paciente: p, doctor: d } = data;
+  return (
+    <div className="result-card">
+      <h3>Historia Clínica <span className="badge">ID #{data.id}</span></h3>
+
+      <p style={{fontSize:12,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.07em',color:'#1344b4',marginBottom:10}}>Paciente</p>
+      <div className="info-grid">
+        <InfoItem label="Nombre completo" value={`${p.nombre} ${p.apellido}`} />
+        <InfoItem label="Cédula" value={p.cedula} />
+        <InfoItem label="Edad" value={`${p.edad} años`} />
+        <InfoItem label="Género" value={p.genero} />
+      </div>
+
+      <div className="divider"/>
+
+      <p style={{fontSize:12,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.07em',color:'#1344b4',marginBottom:10}}>Doctor</p>
+      <div className="info-grid">
+        <InfoItem label="Nombre" value={d.nombre} />
+        <InfoItem label="Cédula profesional" value={d.cedulaProfesional} />
+        <InfoItem label="Especialidad" value={d.especialidad} />
+        <InfoItem label="Fecha consulta" value={data.fecha} />
+      </div>
+
+      <div className="divider"/>
+
+      <p style={{fontSize:12,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.07em',color:'#1344b4',marginBottom:10}}>Historia clínica</p>
+      <div className="info-grid" style={{gridTemplateColumns:'1fr'}}>
+        <InfoItem label="Motivo de consulta" value={data.motivoConsulta} />
+        <InfoItem label="Diagnóstico" value={data.diagnostico} />
+        <InfoItem label="Tratamiento" value={data.tratamiento} />
+      </div>
+    </div>
+  );
+}
+
+function RegistrarTab() {
+  const empty = {
+    pacNombre: "", pacApellido: "", pacCedula: "", pacEdad: "", pacGenero: "",
+    docNombre: "", docCedula: "", docEspecialidad: "",
+    motivo: "", diagnostico: "", tratamiento: "", fecha: new Date().toISOString().split("T")[0]
+  };
+  const [f, setF] = useState(empty);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  const upd = (k) => (e) => setF(prev => ({ ...prev, [k]: e.target.value }));
+
+  const handleSubmit = async () => {
+    setLoading(true); setResult(null); setError(null);
+    try {
+      const data = await gqlRequest(REGISTRAR, {
+        input: {
+          paciente: {
+            nombre: f.pacNombre, apellido: f.pacApellido,
+            cedula: f.pacCedula, edad: parseInt(f.pacEdad), genero: f.pacGenero
+          },
+          doctor: {
+            nombre: f.docNombre, cedulaProfesional: f.docCedula,
+            especialidad: f.docEspecialidad
+          },
+          motivoConsulta: f.motivo, diagnostico: f.diagnostico,
+          tratamiento: f.tratamiento, fecha: f.fecha
+        }
+      });
+      setResult(data.registrarHistoriaClinica);
+      setF(empty);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filled = f.pacNombre && f.pacCedula && f.pacEdad && f.docNombre && f.motivo && f.diagnostico && f.tratamiento;
+
+  return (
+    <div className="card">
+      <h2>Registrar nueva historia clínica</h2>
+
+      <div className="section-label">Datos del paciente</div>
+      <div className="grid-2">
+        <div className="field"><label>Nombre</label><input value={f.pacNombre} onChange={upd("pacNombre")} placeholder="Juan"/></div>
+        <div className="field"><label>Apellido</label><input value={f.pacApellido} onChange={upd("pacApellido")} placeholder="Pérez"/></div>
+        <div className="field"><label>Cédula</label><input value={f.pacCedula} onChange={upd("pacCedula")} placeholder="1234567890"/></div>
+        <div className="field"><label>Edad</label><input type="number" min="0" max="120" value={f.pacEdad} onChange={upd("pacEdad")} placeholder="35"/></div>
+        <div className="field span-2">
+          <label>Género</label>
+          <select value={f.pacGenero} onChange={upd("pacGenero")}>
+            <option value="">Seleccionar...</option>
+            <option>Masculino</option>
+            <option>Femenino</option>
+            <option>Otro</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="section-label">Datos del doctor</div>
+      <div className="grid-3">
+        <div className="field"><label>Nombre del doctor</label><input value={f.docNombre} onChange={upd("docNombre")} placeholder="Dra. María López"/></div>
+        <div className="field"><label>Cédula profesional</label><input value={f.docCedula} onChange={upd("docCedula")} placeholder="MED-001"/></div>
+        <div className="field"><label>Especialidad</label><input value={f.docEspecialidad} onChange={upd("docEspecialidad")} placeholder="Medicina General"/></div>
+      </div>
+
+      <div className="section-label">Historia clínica</div>
+      <div className="grid-2">
+        <div className="field"><label>Motivo de consulta</label><textarea value={f.motivo} onChange={upd("motivo")} placeholder="Describe el motivo..."/></div>
+        <div className="field"><label>Diagnóstico</label><textarea value={f.diagnostico} onChange={upd("diagnostico")} placeholder="Diagnóstico médico..."/></div>
+        <div className="field span-2"><label>Tratamiento</label><textarea value={f.tratamiento} onChange={upd("tratamiento")} placeholder="Medicamentos y recomendaciones..."/></div>
+        <div className="field"><label>Fecha de consulta</label><input type="date" value={f.fecha} onChange={upd("fecha")}/></div>
+      </div>
+
+      {error && <div className="alert alert-error">⚠ {error}</div>}
+      {result && (
+        <div>
+          <div className="alert alert-success">✓ Historia registrada correctamente</div>
+          <ResultCard data={result} />
+        </div>
+      )}
+
+      <div className="btn-row">
+        <button className="btn btn-secondary" onClick={() => { setF(empty); setResult(null); setError(null); }}>Limpiar</button>
+        <button className="btn btn-primary" onClick={handleSubmit} disabled={loading || !filled}>
+          {loading ? <><span className="spinner"/>Guardando...</> : "Registrar historia"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ConsultarTab() {
+  const [cedula, setCedula] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [searched, setSearched] = useState(false);
+
+  const buscar = async () => {
+    if (!cedula.trim()) return;
+    setLoading(true); setResult(null); setError(null); setSearched(true);
+    try {
+      const data = await gqlRequest(CONSULTAR, { cedula: cedula.trim() });
+      setResult(data.historiaClinicaPorCedula);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="card">
+      <h2>Consultar historia clínica</h2>
+      <div className="search-row">
+        <div className="field">
+          <label>Cédula del paciente</label>
+          <input
+            value={cedula}
+            onChange={e => setCedula(e.target.value)}
+            placeholder="Ingresa la cédula..."
+            onKeyDown={e => e.key === "Enter" && buscar()}
+          />
+        </div>
+        <button className="btn btn-primary" onClick={buscar} disabled={loading || !cedula.trim()}>
+          {loading ? <><span className="spinner"/>Buscando...</> : "Buscar"}
+        </button>
+      </div>
+
+      {error && <div className="alert alert-error">⚠ {error}</div>}
+
+      {!loading && searched && !error && !result && (
+        <div className="empty-state">
+          <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-3-3v6m-7 4h16a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <p>No se encontró historia clínica para esa cédula.</p>
+        </div>
+      )}
+
+      {result && <ResultCard data={result} />}
+    </div>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("registrar");
+  return (
+    <>
+      <header>
+        <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="1.8">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-3-3v6M3 12a9 9 0 1118 0 9 9 0 01-18 0z"/>
+        </svg>
+        <div>
+          <h1>Historias Clínicas <span>Grupo 61</span></h1>
+        </div>
+      </header>
+
+      <div className="tabs">
+        <button className={`tab ${tab === "registrar" ? "active" : ""}`} onClick={() => setTab("registrar")}>
+          ＋ Registrar
+        </button>
+        <button className={`tab ${tab === "consultar" ? "active" : ""}`} onClick={() => setTab("consultar")}>
+          🔍 Consultar por cédula
+        </button>
+      </div>
+
+      <main>
+        {tab === "registrar" && <RegistrarTab />}
+        {tab === "consultar" && <ConsultarTab />}
+      </main>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
